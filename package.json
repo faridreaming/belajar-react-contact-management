@@ -4,7 +4,7 @@
   "version": "0.0.0",
   "type": "module",
   "scripts": {
-    "dev": "vite",
+    "dev": "conc 'vite' 'node ../belajar-nodejs-restful-api/src/main.js'",
     "build": "tsc -b && vite build",
     "lint": "eslint .",
     "preview": "vite preview"
