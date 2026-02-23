@@ -1,4 +1,54 @@
+import { useState, type ChangeEvent, type SubmitEvent } from 'react'
+import { Link, useNavigate } from 'react-router'
+import { alertError, alertSuccess } from '../../lib/alert'
+import { userRegister } from '../../lib/api/user-api'
+
+interface RegisterForm {
+  username: string
+  name: string
+  password: string
+  confirmPassword: string
+}
+
 export default function UserRegister() {
+  const [formData, setFormData] = useState<RegisterForm>({
+    username: '',
+    name: '',
+    password: '',
+    confirmPassword: '',
+  })
+  const navigate = useNavigate()
+
+  function handleChange(e: ChangeEvent<HTMLInputElement>) {
+    const { name, value } = e.target
+    setFormData((prev) => ({
+      ...prev,
+      [name]: value,
+    }))
+  }
+
+  async function handleSubmit(e: SubmitEvent) {
+    e.preventDefault()
+
+    const { username, name, password, confirmPassword } = formData
+
+    if (password !== confirmPassword) {
+      await alertError("Passwords don't match!")
+      return
+    }
+
+    try {
+      const responseJson = await userRegister({ username, name, password })
+      console.log(responseJson)
+      alertSuccess('User created successfully!')
+      navigate('/login')
+    } catch (err) {
+      const errorMessage =
+        err instanceof Error ? err.message : 'An unexpected error occured!'
+      await alertError(errorMessage)
+    }
+  }
+
   return (
     <div className="animate-fade-in bg-gray-800 bg-opacity-80 p-8 rounded-xl shadow-custom border border-gray-700 backdrop-blur-sm w-full max-w-md">
       <div className="text-center mb-8">
@@ -8,7 +58,7 @@ export default function UserRegister() {
         <h1 className="text-3xl font-bold text-white">Contact Management</h1>
         <p className="text-gray-300 mt-2">Create a new account</p>
       </div>
-      <form>
+      <form onSubmit={handleSubmit}>
         <div className="mb-4">
           <label
             className="block text-gray-300 text-sm font-medium mb-2"
@@ -27,6 +77,8 @@ export default function UserRegister() {
               placeholder="Choose a username"
               required
               type="text"
+              value={formData.username}
+              onChange={handleChange}
             />
           </div>
         </div>
@@ -48,6 +100,8 @@ export default function UserRegister() {
               placeholder="Enter your full name"
               required
               type="text"
+              value={formData.name}
+              onChange={handleChange}
             />
           </div>
         </div>
@@ -69,6 +123,8 @@ export default function UserRegister() {
               placeholder="Create a password"
               required
               type="password"
+              value={formData.password}
+              onChange={handleChange}
             />
           </div>
         </div>
@@ -85,11 +141,13 @@ export default function UserRegister() {
             </div>
             <input
               className="w-full pl-10 pr-3 py-3 bg-gray-700 bg-opacity-50 border border-gray-600 text-white rounded-lg focus:outline-none focus:ring-2 focus:ring-blue-500 focus:border-blue-500 transition-all duration-200"
-              id="confirm_password"
-              name="confirm_password"
+              id="confirmPassword"
+              name="confirmPassword"
               placeholder="Confirm your password"
               required
               type="password"
+              value={formData.confirmPassword}
+              onChange={handleChange}
             />
           </div>
         </div>
@@ -102,13 +160,13 @@ export default function UserRegister() {
           </button>
         </div>
         <div className="text-center text-sm text-gray-400">
-          Already have an account?
-          <a
+          Already have an account?{' '}
+          <Link
             className="text-blue-400 hover:text-blue-300 font-medium transition-colors duration-200"
-            href="index.html"
+            to="/login"
           >
             Sign in
-          </a>
+          </Link>
         </div>
       </form>
     </div>
